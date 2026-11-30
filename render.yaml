@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: storepulse
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MCP_TRANSPORT
+        value: http

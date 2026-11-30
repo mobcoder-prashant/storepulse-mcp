@@ -1,0 +1,10 @@
+/src/
+/icons/
+/tsconfig.json
+/Dockerfile
+/.dockerignore
+/.gitignore
+/dist/smoke.js
+/README.md
+*.mcpb
+/render.yaml

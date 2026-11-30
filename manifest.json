@@ -1,0 +1,169 @@
+{
+  "manifest_version": "0.3",
+  "name": "storepulse",
+  "display_name": "StorePulse",
+  "version": "0.1.0",
+  "description": "App Store and Google Play intelligence for Claude: downloads, ratings, reviews, store visits, trends and crash debugging.",
+  "long_description": "Look up any app on the App Store or Google Play: install numbers, ratings, review themes, bad versions and top charts. Track apps over time to see whether downloads are rising or falling. Connect your own App Store Connect API key or Google Play service account to get real daily downloads, store listing visitors, conversion, crash and ANR rates. Credentials stay on your computer.",
+  "author": {
+    "name": "Prashant Tiwari",
+    "url": "https://github.com/mobcoder-prashant"
+  },
+  "icon": "icon.png",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/dist/index.js"
+      ],
+      "env": {
+        "ASC_KEY_ID": "${user_config.asc_key_id}",
+        "ASC_ISSUER_ID": "${user_config.asc_issuer_id}",
+        "ASC_PRIVATE_KEY_PATH": "${user_config.asc_private_key_path}",
+        "ASC_VENDOR_NUMBER": "${user_config.asc_vendor_number}",
+        "GOOGLE_APPLICATION_CREDENTIALS": "${user_config.google_service_account}",
+        "PLAY_REPORTS_BUCKET": "${user_config.play_reports_bucket}"
+      }
+    }
+  },
+  "tools": [
+    {
+      "name": "search_apps",
+      "description": "Search both stores"
+    },
+    {
+      "name": "get_app_details",
+      "description": "Public installs, ratings, version"
+    },
+    {
+      "name": "compare_apps",
+      "description": "Compare several apps"
+    },
+    {
+      "name": "get_reviews",
+      "description": "Reviews with issue themes and bad versions"
+    },
+    {
+      "name": "get_top_charts",
+      "description": "Top free / paid / grossing"
+    },
+    {
+      "name": "track_app",
+      "description": "Watch an app over time"
+    },
+    {
+      "name": "refresh_watchlist",
+      "description": "Snapshot all watched apps"
+    },
+    {
+      "name": "get_trend",
+      "description": "Rising or falling downloads"
+    },
+    {
+      "name": "connection_status",
+      "description": "Check connected accounts"
+    },
+    {
+      "name": "asc_list_apps",
+      "description": "Your App Store Connect apps"
+    },
+    {
+      "name": "asc_downloads",
+      "description": "Real daily App Store downloads"
+    },
+    {
+      "name": "asc_store_engagement",
+      "description": "App Store impressions and page views"
+    },
+    {
+      "name": "asc_reviews",
+      "description": "All App Store reviews, every territory"
+    },
+    {
+      "name": "play_installs",
+      "description": "Real daily Play installs and uninstalls"
+    },
+    {
+      "name": "play_store_visits",
+      "description": "Play store listing visitors and conversion"
+    },
+    {
+      "name": "play_vitals",
+      "description": "Crash and ANR rates, top errors"
+    },
+    {
+      "name": "play_reviews",
+      "description": "Recent Play reviews with reply status"
+    },
+    {
+      "name": "play_list_reports",
+      "description": "Browse Play report files"
+    }
+  ],
+  "user_config": {
+    "asc_key_id": {
+      "type": "string",
+      "title": "App Store Connect key ID",
+      "description": "Optional. Users and Access > Integrations > App Store Connect API.",
+      "required": false
+    },
+    "asc_issuer_id": {
+      "type": "string",
+      "title": "App Store Connect issuer ID",
+      "description": "Optional. Shown above the keys list.",
+      "required": false
+    },
+    "asc_private_key_path": {
+      "type": "file",
+      "title": "App Store Connect private key (.p8)",
+      "description": "Optional. The AuthKey_XXXX.p8 file you downloaded.",
+      "required": false
+    },
+    "asc_vendor_number": {
+      "type": "string",
+      "title": "Apple vendor number",
+      "description": "Optional, needed for download numbers. Payments and Financial Reports, top-left.",
+      "required": false
+    },
+    "google_service_account": {
+      "type": "file",
+      "title": "Google service account JSON",
+      "description": "Optional. A service account invited in Play Console > Users and permissions.",
+      "required": false
+    },
+    "play_reports_bucket": {
+      "type": "string",
+      "title": "Play reports bucket",
+      "description": "Optional. e.g. pubsite_prod_rev_0123... from Play Console > Download reports > Copy Cloud Storage URI.",
+      "required": false
+    }
+  },
+  "keywords": [
+    "app store",
+    "google play",
+    "downloads",
+    "aso",
+    "analytics",
+    "reviews",
+    "crashes"
+  ],
+  "license": "MIT",
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mobcoder-prashant/storepulse-mcp"
+  },
+  "homepage": "https://github.com/mobcoder-prashant/storepulse-mcp",
+  "support": "https://github.com/mobcoder-prashant/storepulse-mcp/issues"
+}
