@@ -1,6 +1,6 @@
 {
   "name": "storepulse-mcp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP connector for Claude: App Store + Google Play downloads, ratings, reviews, store visits, trends and crash debugging.",
   "type": "module",
   "main": "dist/index.js",
@@ -23,11 +23,13 @@
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
+    "express": "^5.3.0",
     "google-auth-library": "11.3.4",
     "google-play-scraper": "10.1.4",
     "zod": "^3.25.76"
   },
   "devDependencies": {
+    "@types/express": "^5.0.6",
     "@types/node": "^24.0.0",
     "typescript": "^7.0.2"
   },

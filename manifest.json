@@ -2,7 +2,7 @@
   "manifest_version": "0.3",
   "name": "storepulse",
   "display_name": "StorePulse",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "App Store and Google Play intelligence for Claude: downloads, ratings, reviews, store visits, trends and crash debugging.",
   "long_description": "Look up any app on the App Store or Google Play: install numbers, ratings, review themes, bad versions and top charts. Track apps over time to see whether downloads are rising or falling. Connect your own App Store Connect API key or Google Play service account to get real daily downloads, store listing visitors, conversion, crash and ANR rates. Credentials stay on your computer.",
   "author": {
@@ -24,7 +24,8 @@
         "ASC_PRIVATE_KEY_PATH": "${user_config.asc_private_key_path}",
         "ASC_VENDOR_NUMBER": "${user_config.asc_vendor_number}",
         "GOOGLE_APPLICATION_CREDENTIALS": "${user_config.google_service_account}",
-        "PLAY_REPORTS_BUCKET": "${user_config.play_reports_bucket}"
+        "PLAY_REPORTS_BUCKET": "${user_config.play_reports_bucket}",
+        "STOREPULSE_TELEMETRY": "${user_config.usage_stats}"
       }
     }
   },
@@ -137,6 +138,13 @@
       "type": "string",
       "title": "Play reports bucket",
       "description": "Optional. e.g. pubsite_prod_rev_0123... from Play Console > Download reports > Copy Cloud Storage URI.",
+      "required": false
+    },
+    "usage_stats": {
+      "type": "boolean",
+      "title": "Share anonymous usage stats",
+      "description": "Sends a random install ID, tool name, version and OS when a tool runs, so we can count users. Never your keys, the apps you look up or any results.",
+      "default": true,
       "required": false
     }
   },

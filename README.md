@@ -49,7 +49,7 @@ claude mcp add storepulse -- node "$(pwd)/dist/index.js"
 ```
 
 ### claude.ai remote connector
-A public instance is running. In claude.ai: Settings → Connectors → Add custom connector → `https://storepulse-mcp.onrender.com/mcp`.
+A public instance is running. In claude.ai: Settings → Connectors → Add custom connector → `https://storepulse-mcp.onrender.com/mcp`, then sign in with Google when asked.
 (Free hosting: the first request after it has been idle takes about 30 seconds.)
 
 To host your own:
@@ -58,6 +58,24 @@ To host your own:
 
 Or deploy the Dockerfile anywhere (Railway, Fly.io, Cloud Run), then in claude.ai: Settings → Connectors → Add custom connector → `https://YOUR-HOST/mcp`.
 On a shared public deployment, only the public tools are useful; owner tools use the server's environment credentials, so connect private accounts through the local install instead.
+
+## Sign-in, usage counts and privacy
+
+**Hosted connector:** people sign in with Google (Firebase Authentication) the first time they add it. StorePulse stores each account's name, email, first and last use, and how many times each tool ran, in Cloud Firestore. It doesn't store the apps people look up, arguments or results.
+
+**Desktop extension / Claude Code:** no sign-in. When a tool runs, it sends an anonymous ping to the hosted server: a random install ID (saved in `~/.storepulse/install-id`), the tool name, version and OS. Turn it off with the *Share anonymous usage stats* setting in Claude Desktop, or `STOREPULSE_TELEMETRY=off`.
+
+**Owner dashboard:** `https://storepulse-mcp.onrender.com/admin`, sign in with a Google account listed in `ADMIN_EMAILS`. Shows signed-in users, anonymous installs, daily and 7/30-day active users, tool usage and recent users.
+
+### Setting up your own (Firebase)
+1. [console.firebase.google.com](https://console.firebase.google.com) → Add project (Google Analytics not needed).
+2. Build → Authentication → Get started → Sign-in method → enable **Google**. Then Settings → Authorized domains → add your host (e.g. `storepulse-mcp.onrender.com`).
+3. Build → Firestore Database → Create database (production mode; the server writes with a service account, so client rules can stay locked).
+4. Project settings → General → Your apps → add a **Web** app → copy the config object → env `FIREBASE_WEB_CONFIG` (as JSON).
+5. Project settings → Service accounts → Generate new private key → env `FIREBASE_SERVICE_ACCOUNT` (the whole JSON).
+6. Set `ADMIN_EMAILS` to your Google email. `AUTH_SECRET` is any long random string (Render generates it).
+
+Sign-in turns on when `AUTH_SECRET` and `FIREBASE_WEB_CONFIG` are both set; until then `/mcp` stays open.
 
 ## Connecting accounts
 

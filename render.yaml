@@ -7,3 +7,15 @@ services:
     envVars:
       - key: MCP_TRANSPORT
         value: http
+      # Signs OAuth tokens. Render generates it once; changing it signs everyone out.
+      - key: AUTH_SECRET
+        generateValue: true
+      # Firebase > Project settings > Your apps > Web app > SDK config (the JSON object).
+      - key: FIREBASE_WEB_CONFIG
+        sync: false
+      # Firebase > Project settings > Service accounts > Generate new private key (paste the whole JSON).
+      - key: FIREBASE_SERVICE_ACCOUNT
+        sync: false
+      # Comma-separated Google emails allowed to open /admin.
+      - key: ADMIN_EMAILS
+        sync: false
