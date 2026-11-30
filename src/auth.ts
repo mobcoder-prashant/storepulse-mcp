@@ -10,7 +10,7 @@ import { InvalidGrantError, InvalidTokenError } from "@modelcontextprotocol/sdk/
 // OAuth 2.1 for the hosted connector, with Google sign-in through Firebase Authentication.
 // Everything is a signed token (clients, auth codes, access and refresh tokens), so the server
 // keeps no OAuth state and survives restarts on free hosting.
-// Env: AUTH_SECRET (long random string), FIREBASE_WEB_CONFIG (the web app config JSON from Firebase).
+// Env: AUTH_SECRET (long random string; derived from FIREBASE_SERVICE_ACCOUNT if unset), FIREBASE_WEB_CONFIG (the web app config JSON from Firebase).
 // AUTH_DEV_MODE=1 swaps Google for a plain email box, for local testing only.
 
 const ACCESS_TTL = 3600;
@@ -23,12 +23,34 @@ export interface SignedInUser {
   provider?: string;
 }
 
+/** AUTH_SECRET, or a stable secret derived from the Firebase service-account key when it isn't set. */
+function authSecret(): string | undefined {
+  if (process.env.AUTH_SECRET) return process.env.AUTH_SECRET;
+  try {
+    const key = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? "").private_key;
+    return key ? createHmac("sha256", key).update("storepulse-auth").digest("base64url") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Names of the settings sign-in still needs (for /health; never values). */
+export function missingAuthConfig() {
+  const missing: string[] = [];
+  if (!authSecret()) missing.push("AUTH_SECRET");
+  if (process.env.AUTH_DEV_MODE !== "1") {
+    if (!process.env.FIREBASE_WEB_CONFIG) missing.push("FIREBASE_WEB_CONFIG");
+    else if (!firebaseWebConfig()?.projectId) missing.push("FIREBASE_WEB_CONFIG (unreadable: needs apiKey, authDomain, projectId)");
+  }
+  return missing;
+}
+
 export function authConfigured() {
-  return !!process.env.AUTH_SECRET && (!!process.env.FIREBASE_WEB_CONFIG || process.env.AUTH_DEV_MODE === "1");
+  return missingAuthConfig().length === 0;
 }
 
 function hmac(data: string) {
-  return createHmac("sha256", process.env.AUTH_SECRET!).update(data).digest("base64url");
+  return createHmac("sha256", authSecret()!).update(data).digest("base64url");
 }
 
 export function signToken(payload: Record<string, unknown>, ttlSeconds: number) {
@@ -48,8 +70,16 @@ export function readToken<T = any>(token: string, typ: string): T {
   return payload;
 }
 
+/** Accepts the config as JSON or as pasted from Firebase's snippet (`const firebaseConfig = { apiKey: "..." }`). */
 export function firebaseWebConfig(): Record<string, string> | undefined {
-  return process.env.FIREBASE_WEB_CONFIG ? JSON.parse(process.env.FIREBASE_WEB_CONFIG) : undefined;
+  const raw = process.env.FIREBASE_WEB_CONFIG;
+  if (!raw) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    const pairs = [...raw.matchAll(/["']?(\w+)["']?\s*:\s*["']([^"']*)["']/g)].map((m) => [m[1], m[2]]);
+    return pairs.length ? Object.fromEntries(pairs) : undefined;
+  }
 }
 
 const certsClient = new OAuth2Client();

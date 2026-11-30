@@ -16,6 +16,10 @@ let auth: GoogleAuth | undefined;
 const sa = () => (process.env.FIREBASE_SERVICE_ACCOUNT ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT) : undefined);
 export const usageStoreConfigured = () => !!process.env.FIREBASE_SERVICE_ACCOUNT;
 
+/** Result of the most recent Firestore write, shown on /health for debugging. */
+export let lastUsageWrite: { at: string; ok: boolean; error?: string } | undefined;
+const noteWrite = (error?: string) => { lastUsageWrite = { at: new Date().toISOString(), ok: !error, ...(error ? { error: error.slice(0, 300) } : {}) }; };
+
 function base() {
   return `https://firestore.googleapis.com/v1/projects/${sa().project_id}/databases/(default)/documents`;
 }
@@ -55,7 +59,15 @@ const write = (path: string, fields: Record<string, unknown>, opts: { create?: b
   ...(opts.increments ? { updateTransforms: Object.entries(opts.increments).map(([fieldPath, n]) => ({ fieldPath, increment: { integerValue: String(n) } })) } : {}),
 });
 
-const commit = (writes: unknown[]) => fs(":commit", "POST", { writes });
+const commit = (writes: unknown[]) => fs(":commit", "POST", { writes }).then(
+  (r) => { noteWrite(); return r; },
+  (e) => {
+    const msg = e?.response?.data?.error?.message ?? e.message;
+    // "Already exists" is the normal answer for a returning user, not a failure.
+    if (!/already exists|ALREADY_EXISTS|FAILED_PRECONDITION/i.test(`${msg} ${e?.response?.data?.error?.status ?? ""}`)) noteWrite(msg);
+    throw e;
+  },
+);
 const today = () => new Date().toISOString().slice(0, 10);
 
 // ---- in-memory fallback ----

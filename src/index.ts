@@ -6,8 +6,8 @@ import { mcpAuthRouter, getOAuthProtectedResourceMetadataUrl } from "@modelconte
 import { requireBearerAuth } from "@modelcontextprotocol/sdk/server/auth/middleware/bearerAuth.js";
 import { createServer, type ToolCallHook } from "./server.js";
 import { SERVER_NAME, SERVER_VERSION } from "./util.js";
-import { authConfigured, completeSignIn, createAuthProvider, verifyFirebaseIdToken } from "./auth.js";
-import { getStats, recordAnonymousInstall, recordSignIn, recordToolCall, usageStoreConfigured } from "./usage.js";
+import { authConfigured, missingAuthConfig, completeSignIn, createAuthProvider, verifyFirebaseIdToken } from "./auth.js";
+import { getStats, lastUsageWrite, recordAnonymousInstall, recordSignIn, recordToolCall, usageStoreConfigured } from "./usage.js";
 import { adminPage, signInPage } from "./pages.js";
 import { sendUsagePing } from "./telemetry.js";
 
@@ -27,7 +27,7 @@ if (process.argv.includes("--http") || process.env.MCP_TRANSPORT === "http") {
   app.use(express.json({ limit: "1mb" }));
 
   app.get(["/", "/health"], (_req, res) => {
-    res.json({ name: SERVER_NAME, version: SERVER_VERSION, mcp: mcpUrl.href, signIn: authConfigured(), usageStore: usageStoreConfigured() ? "firestore" : "memory" });
+    res.json({ name: SERVER_NAME, version: SERVER_VERSION, mcp: mcpUrl.href, signIn: authConfigured(), ...(authConfigured() ? {} : { signInNeeds: missingAuthConfig() }), usageStore: usageStoreConfigured() ? "firestore" : "memory", lastUsageWrite });
   });
 
   const handleMcp = (hook?: ToolCallHook): express.RequestHandler => async (req, res) => {
@@ -60,7 +60,7 @@ if (process.argv.includes("--http") || process.env.MCP_TRANSPORT === "http") {
       return handleMcp((tool) => recordToolCall(uid, tool, "signed-in"))(req, res, next);
     });
   } else {
-    console.error("Sign-in is OFF (set AUTH_SECRET and FIREBASE_WEB_CONFIG to require it). /mcp is open.");
+    console.error(`Sign-in is OFF, missing: ${missingAuthConfig().join(", ")}. /mcp is open.`);
     app.all("/mcp", handleMcp());
   }
 
