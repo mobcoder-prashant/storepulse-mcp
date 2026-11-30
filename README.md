@@ -49,6 +49,11 @@ claude mcp add storepulse -- node "$(pwd)/dist/index.js"
 ```
 
 ### claude.ai remote connector
+A public instance is running. In claude.ai: Settings → Connectors → Add custom connector → `https://storepulse-mcp.onrender.com/mcp`.
+(Free hosting: the first request after it has been idle takes about 30 seconds.)
+
+To host your own:
+
 [![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/mobcoder-prashant/storepulse-mcp)
 
 Or deploy the Dockerfile anywhere (Railway, Fly.io, Cloud Run), then in claude.ai: Settings → Connectors → Add custom connector → `https://YOUR-HOST/mcp`.
